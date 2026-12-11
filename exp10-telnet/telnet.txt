@@ -1,0 +1,81 @@
+Here's the complete experiment from installation to the end.
+Part 1: Install telnet
+
+sudo apt update
+sudo apt install telnetd telnet
+
+Part 2: Start the telnet server
+
+sudo update-inetd --enable telnet
+sudo systemctl start inetutils-inetd
+sudo systemctl enable inetutils-inetd
+sudo systemctl status inetutils-inetd
+sudo ss -tlnp | grep :23
+
+The status should show active (running), and the last command should show port 23 listening.
+Part 3: Get the IP address
+
+hostname -I
+
+Part 4: Connect with telnet
+
+telnet 192.168.64.5
+
+login:    sumitrajak3010
+Password: (your password)
+
+Part 5: Run commands in the remote session
+
+whoami
+hostname
+pwd
+ls
+date
+
+Part 6: Telnet control functions
+
+Are You There
+
+    Press Ctrl + ].
+    Type send ayt and press Enter.
+    The server replies with [Yes].
+
+Connection status
+
+    Press Ctrl + ].
+    Type status and press Enter.
+
+Erase Character
+
+    Type echo hellox and don't press Enter.
+    Press Ctrl + ].
+    Type send ec and press Enter.
+    Now press Enter. The output is hello.
+
+Erase Line
+
+    Type this is wrong and don't press Enter.
+    Press Ctrl + ].
+    Type send el and press Enter.
+    The line is cleared. Type date and press Enter.
+
+Abort Output
+
+    Type ls -R /usr and press Enter. This prints a lot of output.
+    Quickly press Ctrl + ].
+    Type send ao and press Enter. The output stops.
+
+Interrupt Process
+
+    Type sleep 100 and press Enter. This waits for 100 seconds.
+    Press Ctrl + ].
+    Type send ip and press Enter. The sleep stops and you get your prompt back.
+
+Part 7: Disconnect
+
+logout
+
+You'll see Connection closed by foreign host.
+Part 8: Stop the server
+
+sudo systemctl stop inetutils-inetd

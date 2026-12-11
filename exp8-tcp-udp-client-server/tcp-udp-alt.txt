@@ -1,0 +1,131 @@
+Experiment: TCP Client-Server Communication Using Java
+Step 1: Create the project directory
+1. Create a directory named TCP_Communication.
+2. Open the directory in VS Code or a terminal.
+3. Create two Java files:
+   - TCPServer.java
+   - TCPClient.java
+Step 2: Write the TCP Server program
+1. Open TCPServer.java.
+2. Copy and paste the following code.
+3. Save the file.
+TCPServer.java
+import java.io.*;
+import java.net.*;
+
+public class TCPServer {
+    public static void main(String[] args) throws Exception {
+        ServerSocket server = new ServerSocket(5000);
+        System.out.println("TCP Server waiting on port 5000...");
+        Socket client = server.accept();
+        System.out.println("Client connected: " + client.getInetAddress());
+
+        BufferedReader is = new BufferedReader(new InputStreamReader(client.getInputStream()));
+        DataOutputStream os = new DataOutputStream(client.getOutputStream());
+
+        String line;
+        while ((line = is.readLine()) != null) {
+            System.out.println("Client: " + line);
+            if (line.equalsIgnoreCase("bye")) {
+                os.writeBytes("Goodbye!\n");
+                break;
+            }
+            os.writeBytes("Server received: " + line + "\n");
+        }
+
+        System.out.println("Connection closed.");
+        client.close();
+        server.close();
+    }
+}
+
+
+Step 3: Write the TCP Client program
+1. Open TCPClient.java.
+2. Copy and paste the following code.
+3. Save the file.
+TCPClient.java
+import java.io.*;
+import java.net.*;
+
+public class TCPClient {
+    public static void main(String[] args) throws Exception {
+        Socket socket = new Socket("localhost", 5000);
+        BufferedReader user = new BufferedReader(new InputStreamReader(System.in));
+        BufferedReader is = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        DataOutputStream os = new DataOutputStream(socket.getOutputStream());
+
+        System.out.println("Connected. Type messages (type 'bye' to quit).");
+        while (true) {
+            System.out.print("You: ");
+            String msg = user.readLine();
+            os.writeBytes(msg + "\n");
+            System.out.println("Server: " + is.readLine());
+            if (msg.equalsIgnoreCase("bye")) break;
+        }
+        socket.close();
+    }
+}
+
+
+Step 4: Compile both programs
+1. Open a terminal inside the TCP_Communication directory.
+2. Execute the following commands:
+javac TCPServer.java
+javac TCPClient.java
+
+
+Step 5: Run the TCP Server
+1. Open the first terminal.
+2. Navigate to the TCP_Communication directory.
+3. Execute:
+java TCPServer
+
+
+4. Wait for the following output:
+TCP Server waiting on port 5000...
+
+
+Step 6: Run the TCP Client
+1. Open a second terminal.
+2. Navigate to the same TCP_Communication directory.
+3. Execute:
+java TCPClient
+
+
+4. Verify that the following message appears:
+Connected. Type messages (type 'bye' to quit).
+
+
+Step 7: Exchange messages
+1. Enter the following message in the client terminal:
+Hello Server
+
+
+2. Press Enter.
+3. Verify the response:
+You: Hello Server
+Server: Server received: Hello Server
+
+
+4. Repeat the process with different messages.
+Step 8: Terminate the connection
+1. Enter the following command in the client terminal:
+bye
+
+
+2. Press Enter.
+3. Verify that the client displays:
+Server: Goodbye!
+
+
+4. Verify that the server displays:
+Connection closed.
+
+
+Step 9: Verify the output
+Confirm that:
+1. The client successfully connects to the server.
+2. Messages sent by the client are displayed in the server terminal.
+3. The client receives acknowledgements from the server.
+4. The connection terminates successfully after entering bye.

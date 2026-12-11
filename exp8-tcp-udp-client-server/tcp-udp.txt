@@ -1,0 +1,159 @@
+Same programs, but each file is created with nano. For every file, run the nano command, paste the code into the editor, then save and exit with Ctrl+O, Enter, Ctrl+X.
+
+To paste inside the Ubuntu terminal, use Ctrl+Shift+V, or right-click and choose Paste.
+Step 1: Install Java
+
+sudo apt update
+sudo apt install default-jdk -y
+java -version
+javac -version
+
+Step 2: Create the folder
+
+mkdir -p ~/socketlab
+cd ~/socketlab
+
+Step 3: TCP Server
+
+nano TCPServer.java
+
+Paste:
+
+import java.io.*;
+import java.net.*;
+
+public class TCPServer {
+    public static void main(String[] args) throws Exception {
+        ServerSocket server = new ServerSocket(5000);
+        System.out.println("TCP Server waiting on port 5000...");
+        Socket client = server.accept();
+        System.out.println("Client connected: " + client.getInetAddress());
+
+        BufferedReader is = new BufferedReader(new InputStreamReader(client.getInputStream()));
+        DataOutputStream os = new DataOutputStream(client.getOutputStream());
+
+        String line = is.readLine();
+        System.out.println("Received from client: " + line);
+        os.writeBytes("Hello from TCP server! You said: " + line + "\n");
+
+        client.close();
+        server.close();
+    }
+}
+
+Save: Ctrl+O → Enter → Ctrl+X
+Step 4: TCP Client
+
+nano TCPClient.java
+
+Paste:
+
+import java.io.*;
+import java.net.*;
+
+public class TCPClient {
+    public static void main(String[] args) throws Exception {
+        Socket socket = new Socket("localhost", 5000);
+        BufferedReader user = new BufferedReader(new InputStreamReader(System.in));
+        BufferedReader is = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        DataOutputStream os = new DataOutputStream(socket.getOutputStream());
+
+        System.out.print("Enter message: ");
+        String msg = user.readLine();
+        os.writeBytes(msg + "\n");
+        System.out.println("Server replied: " + is.readLine());
+
+        socket.close();
+    }
+}
+
+Save: Ctrl+O → Enter → Ctrl+X
+Step 5: UDP Server
+
+nano UDPServer.java
+
+Paste:
+
+import java.net.*;
+
+public class UDPServer {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket socket = new DatagramSocket(6000);
+        byte[] buf = new byte[1024];
+        System.out.println("UDP Server waiting on port 6000...");
+
+        DatagramPacket packet = new DatagramPacket(buf, buf.length);
+        socket.receive(packet);
+        String msg = new String(packet.getData(), 0, packet.getLength());
+        System.out.println("Received from client: " + msg);
+
+        byte[] reply = ("Hello from UDP server! You said: " + msg).getBytes();
+        DatagramPacket out = new DatagramPacket(reply, reply.length,
+                packet.getAddress(), packet.getPort());
+        socket.send(out);
+
+        socket.close();
+    }
+}
+
+Save: Ctrl+O → Enter → Ctrl+X
+Step 6: UDP Client
+
+nano UDPClient.java
+
+Paste:
+
+import java.io.*;
+import java.net.*;
+
+public class UDPClient {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress addr = InetAddress.getByName("localhost");
+        BufferedReader user = new BufferedReader(new InputStreamReader(System.in));
+
+        System.out.print("Enter message: ");
+        byte[] data = user.readLine().getBytes();
+        socket.send(new DatagramPacket(data, data.length, addr, 6000));
+
+        byte[] buf = new byte[1024];
+        DatagramPacket reply = new DatagramPacket(buf, buf.length);
+        socket.receive(reply);
+        System.out.println("Server replied: " + new String(reply.getData(), 0, reply.getLength()));
+
+        socket.close();
+    }
+}
+
+Save: Ctrl+O → Enter → Ctrl+X
+Step 7: Compile
+
+javac *.java
+ls
+
+Step 8: Run TCP
+
+Terminal 1:
+
+cd ~/socketlab
+java TCPServer
+
+Terminal 2 (Ctrl+Alt+T):
+
+cd ~/socketlab
+java TCPClient
+
+Type a message in Terminal 2 and press Enter.
+Step 9: Run UDP
+
+Terminal 1:
+
+java UDPServer
+
+Terminal 2:
+
+java UDPClient
+
+Type a message in Terminal 2 and press Enter.
+
+As before, always start the server first. If javac shows an error, open that file again with nano and check that the whole code was pasted, including the last closing }.

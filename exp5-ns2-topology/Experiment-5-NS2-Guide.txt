@@ -1,0 +1,363 @@
+EXPERIMENT 5 - NS2 WIRED TOPOLOGY
+==================================
+
+BEGINNER SETUP GUIDE - UBUNTU / LINUX
+Follow the steps in order. Commands are written so you can copy and paste
+them directly. Do not type the explanatory text.
+
+FILES REQUIRED
+--------------
+Download these three files and keep all of them together in one folder:
+
+    wired_topology.tcl
+    wired_topology_advanced.tcl
+    Experiment-5-NS2-Guide.txt
+
+The first TCL file is the teacher-provided four-node experiment.
+The second TCL file is a larger six-node example.
+
+======================================================================
+STEP 1 - OPEN A TERMINAL AND ENTER THE EXPERIMENT DIRECTORY
+======================================================================
+
+The repository is cloned inside the user's home folder. The experiment
+files are in the CN/exp5-ns2-topology directory.
+
+Open a terminal using your desktop's application menu or keyboard
+shortcut. Copy and paste:
+
+    cd ~/CN/exp5-ns2-topology/
+
+This uses the current user's home folder, so it does not depend on their
+Linux username.
+
+Check that the three experiment files are present:
+
+    ls -l wired_topology.tcl wired_topology_advanced.tcl Experiment-5-NS2-Guide.txt
+
+You should see all three filenames listed. If you do, continue to Step 2.
+
+If the directory is not found, the repository may have been cloned
+somewhere other than the home folder. In that case, enter the actual
+path to the repository's exp5-ns2-topology directory.
+
+Keep this terminal open. Run all the remaining commands from this
+experiment directory.
+
+======================================================================
+STEP 2 - UPDATE UBUNTU
+======================================================================
+
+Copy and paste this command:
+
+    sudo apt update
+
+If Ubuntu asks for your password, type your Linux password and press Enter.
+The password will not appear on screen while you type. This is normal.
+
+Wait for the command to finish before continuing.
+
+======================================================================
+STEP 3 - ENABLE THE UBUNTU UNIVERSE REPOSITORY
+======================================================================
+
+Copy and paste these commands one at a time:
+
+    sudo apt install software-properties-common -y
+
+Wait for it to finish, then run:
+
+    sudo add-apt-repository universe -y
+
+Wait for it to finish, then run:
+
+    sudo apt update
+
+======================================================================
+STEP 4 - INSTALL NS2, NAM AND XGRAPH
+======================================================================
+
+Copy and paste:
+
+    sudo apt install ns2 nam xgraph -y
+
+Wait until installation finishes. Do not close the terminal.
+
+What is being installed?
+
+- NS2: runs the network simulation.
+- NAM: opens an animation showing the network and packet movement.
+- XGraph: optional graph plotting utility.
+
+======================================================================
+STEP 5 - CHECK THAT NS2 AND NAM ARE INSTALLED
+======================================================================
+
+Copy and paste:
+
+    command -v ns
+    command -v nam
+    command -v xgraph
+
+Each command should print a file location, such as /usr/bin/ns.
+If a command prints nothing, that program may not have installed correctly.
+
+Now test the NS2 interpreter. Copy and paste this entire block, including
+the lines containing EOF:
+
+    ns <<'EOF'
+    puts "NS2 is working"
+    exit
+    EOF
+
+You should see:
+
+    NS2 is working
+
+If you see that message, NS2 is installed and can run Tcl commands.
+
+======================================================================
+STEP 6 - RUN THE TEACHER-PROVIDED EXPERIMENT
+======================================================================
+
+Make sure you are still in the folder containing wired_topology.tcl.
+
+Copy and paste:
+
+    ns wired_topology.tcl
+
+What should happen?
+
+1. NS2 creates four network nodes.
+2. Three wired links connect the nodes.
+3. Two UDP/CBR traffic sources send packets towards node n3.
+4. The simulation runs until simulated time 5.0.
+5. NS2 creates a file named out.nam.
+6. NAM should open and display the network animation.
+
+Use the controls in the NAM window to play, pause and inspect the animation.
+Close the NAM window when finished.
+
+The output file is saved in the same folder as the TCL script.
+
+======================================================================
+STEP 7 - RUN THE LARGER EXAMPLE
+======================================================================
+
+Copy and paste:
+
+    ns wired_topology_advanced.tcl
+
+What should happen?
+
+1. NS2 creates six network nodes.
+2. Node n2 acts as the central forwarding node.
+3. A TCP connection carries FTP traffic from n0 to n4.
+4. A UDP/CBR flow sends traffic from n1 to n5.
+5. A second UDP/CBR flow sends traffic from n3 to n5.
+6. The link from n2 to n5 has lower bandwidth and an SFQ queue.
+7. NAM opens and displays the larger topology.
+
+The advanced example creates two output files:
+
+    advanced.nam
+    advanced.tr
+
+The .nam file is used by NAM to animate the network.
+The .tr file contains packet-level trace information.
+
+======================================================================
+STEP 8 - OPEN AN ANIMATION AGAIN
+======================================================================
+
+If you closed NAM and want to reopen the teacher example:
+
+    nam out.nam
+
+To reopen the advanced example:
+
+    nam advanced.nam
+
+Run these commands from the same folder where the output files were created.
+
+======================================================================
+STEP 9 - VIEW THE TRACE FILE
+======================================================================
+
+To view the first few lines of the advanced trace:
+
+    head advanced.tr
+
+To count the number of trace records:
+
+    wc -l advanced.tr
+
+To check whether the trace contains packet-drop records:
+
+    grep -E '^[dD]' advanced.tr | head
+
+If the last command prints nothing, it may simply mean that no matching
+drop records were found. It does not automatically mean the simulation failed.
+
+======================================================================
+STEP 10 - TROUBLESHOOTING
+======================================================================
+
+PROBLEM A: "ns: command not found"
+
+Run:
+
+    sudo apt update
+    sudo apt install ns2 -y
+    command -v ns
+
+If the command still cannot be found, copy the complete error message and
+check that the Ubuntu Universe repository was enabled in Step 3.
+
+PROBLEM B: "nam: command not found"
+
+Run:
+
+    sudo apt update
+    sudo apt install nam -y
+    command -v nam
+
+PROBLEM C: "No such file or directory"
+
+Run:
+
+    pwd
+    ls -l
+
+The first command shows your current folder.
+The second lists the files in that folder.
+
+If the TCL file is not listed, open the correct folder in Thunar and use
+"Open Terminal Here".
+
+PROBLEM D: NAM does not open after running the TCL file
+
+First check whether the NAM output file exists:
+
+    ls -lh out.nam
+
+Then try to open it manually:
+
+    nam out.nam
+
+For the advanced example:
+
+    ls -lh advanced.nam
+    nam advanced.nam
+
+NAM is a graphical application. Run the command from a normal desktop
+terminal session. A terminal-only SSH session may not have a graphical
+display available.
+
+PROBLEM E: TCL reports a syntax error
+
+Check the exact line number shown in the error message. Common causes include:
+- The TCL file was edited accidentally.
+- A square bracket ] is missing.
+- A closing brace } is missing.
+- A quotation mark is missing.
+- A command was accidentally joined to another line.
+
+If you downloaded the supplied file, download it again rather than trying
+to repair unfamiliar TCL syntax.
+
+PROBLEM F: The simulation runs but NAM shows no packets
+
+Check that the animation is running. Press the play button in NAM.
+
+If the problem continues, rerun the simulation:
+
+    ns wired_topology.tcl
+
+Then open the newly generated animation:
+
+    nam out.nam
+
+For the advanced example:
+
+    ns wired_topology_advanced.tcl
+    nam advanced.nam
+
+PROBLEM G: Installation reports broken packages
+
+Run:
+
+    sudo apt --fix-broken install -y
+    sudo apt update
+    sudo apt install ns2 nam xgraph -y
+
+======================================================================
+STEP 11 - CHECK THE OUTPUT FILES
+======================================================================
+
+After running both programs, copy and paste:
+
+    ls -lh
+
+You should find these files in the current folder:
+
+    wired_topology.tcl
+    wired_topology_advanced.tcl
+    out.nam
+    advanced.nam
+    advanced.tr
+
+The guide file should also be present if you saved it in this folder.
+
+======================================================================
+UNDERSTANDING THE TEACHER-PROVIDED PROGRAM
+======================================================================
+
+set ns [new Simulator]
+Creates the NS2 simulator object.
+
+set n0 [$ns node]
+Creates a network node.
+
+$ns duplex-link $n0 $n2 1Mb 10ms DropTail
+Creates a bidirectional link with 1 Mb/s bandwidth, 10 ms delay and a
+DropTail queue.
+
+Agent/UDP
+Creates a UDP transport agent.
+
+Agent/Null
+Creates a receiver (sink) for UDP traffic.
+
+Application/Traffic/CBR
+Creates a constant-bit-rate traffic source.
+
+$ns attach-agent
+Attaches an agent to a network node.
+
+$ns connect
+Connects a source agent to its destination agent.
+
+$ns at
+Schedules an event at a particular simulation time.
+
+$ns run
+Starts the simulation.
+
+NAM trace
+Stores information required by Network Animator.
+
+======================================================================
+IMPORTANT NOTES
+======================================================================
+
+1. Run TCL simulations with "ns filename.tcl". Do not use python or bash.
+2. NS2 performs the simulation. NAM only displays the animation.
+3. The teacher's algorithm mentions CBR and FTP, but the supplied teacher
+   program actually uses two UDP agents with CBR traffic sources. It does
+   not create an FTP application.
+4. The advanced example demonstrates both TCP/FTP and UDP/CBR.
+5. Do not move the TCL files between folders while running the commands.
+6. Output files are created in the terminal's current working directory.
+7. If you are already logged in as the root user, you can omit "sudo" from
+   the installation commands.

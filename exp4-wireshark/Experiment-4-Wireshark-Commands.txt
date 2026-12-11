@@ -1,0 +1,92 @@
+# EXPERIMENT 4 – WIRESHARK
+# Packet Capture and Network Traffic Analysis (Ubuntu)
+#
+# Run these commands from a root terminal.
+
+
+# 1. Install Wireshark
+sudo apt update
+sudo apt install wireshark -y
+
+
+# 3. Open Wireshark
+sudo wireshark
+
+
+# 4. Generate network traffic
+ping -c 4 google.com
+
+
+# 5. Generate DNS traffic
+nslookup google.com
+
+
+# 6. Check network neighbours
+ip neigh
+
+
+# 7. Find gateway
+ip route
+
+
+# 8. Identify available network interfaces
+ip -br addr
+ip link show
+
+# In Wireshark, select the active interface (Wi-Fi or Ethernet)
+# and start capturing packets.
+
+
+# 9. Generate different types of network traffic
+
+# ICMP traffic
+ping -c 4 8.8.8.8
+
+# DNS traffic
+nslookup example.com
+
+# HTTPS/TCP traffic
+curl -I https://example.com
+
+# Traffic to the default gateway
+# Find the gateway address using: ip route
+ping -c 4 <gateway-IP>
+
+
+# 10. Useful Wireshark display filters
+# Enter these in the Display Filter bar.
+
+icmp
+dns
+arp
+tcp
+udp
+http
+tls
+ip.addr == 8.8.8.8
+tcp.port == 443
+dns.qry.name == "google.com"
+
+
+# 11. Stop and save a packet capture
+# In Wireshark, click the red Stop button.
+# Select File -> Save As.
+# Save the capture with the .pcapng extension.
+
+
+# 12. Install curl (if it is not already installed)
+sudo apt install curl -y
+
+
+# 13. Check Wireshark version
+wireshark --version
+
+
+# NOTES
+# - Start capturing on the active network interface before generating traffic.
+# - Display filters control which captured packets are shown; they do not
+#   remove other packets from the capture.
+# - Replace <gateway-IP> with the gateway address shown by `ip route`.
+# - The interface name and available traffic depend on the computer and network.
+# - Some networks may block ping requests or restrict particular traffic.
+# - This procedure assumes Wireshark is launched with root privileges.

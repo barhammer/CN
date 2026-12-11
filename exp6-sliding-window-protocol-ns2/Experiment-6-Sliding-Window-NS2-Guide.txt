@@ -1,0 +1,222 @@
+EXPERIMENT 6 - SLIDING WINDOW PROTOCOL USING NS2
+================================================
+
+BEGINNER SETUP GUIDE - UBUNTU / LINUX
+
+Follow the steps in order. Copy and paste only the commands shown.
+
+FILES REQUIRED
+--------------
+
+Keep these two files together in the experiment folder:
+
+    sliding_window.tcl
+    Experiment-6-Sliding-Window-NS2-Guide.txt
+
+The TCL file contains only the NS2 simulation code. All terminal
+commands for installation, execution and viewing the output are in
+this guide.
+
+======================================================================
+STEP 1 - OPEN A TERMINAL AND ENTER THE EXPERIMENT DIRECTORY
+======================================================================
+
+Open a terminal using your desktop's application menu or keyboard
+shortcut. Then run:
+
+    cd exp6-sliding-window-protocol-ns2/
+
+Check that both files are present:
+
+    ls -l sliding_window.tcl Experiment-6-Sliding-Window-NS2-Guide.txt
+
+Keep this terminal open. Run the remaining commands from this folder.
+
+======================================================================
+STEP 2 - UPDATE UBUNTU
+======================================================================
+
+    sudo apt update
+
+If Ubuntu asks for your password, type your Linux password and press
+Enter. The password will not appear on screen while you type. This is
+normal.
+
+======================================================================
+STEP 3 - ENABLE THE UBUNTU UNIVERSE REPOSITORY
+======================================================================
+
+Run these commands one at a time:
+
+    sudo apt install software-properties-common -y
+
+    sudo add-apt-repository universe -y
+
+    sudo apt update
+
+======================================================================
+STEP 4 - INSTALL NS2 AND NAM
+======================================================================
+
+    sudo apt install ns2 nam -y
+
+- NS2 runs the network simulation.
+- NAM displays the network animation.
+
+======================================================================
+STEP 5 - CHECK THE INSTALLATION
+======================================================================
+
+    command -v ns
+    command -v nam
+
+Each command should print a program location, such as /usr/bin/ns.
+
+Test NS2 by copying and pasting this entire block, including EOF:
+
+    ns <<'EOF'
+    puts "NS2 is working"
+    exit
+    EOF
+
+You should see:
+
+    NS2 is working
+
+======================================================================
+STEP 6 - RUN THE SLIDING WINDOW SIMULATION
+======================================================================
+
+Make sure the terminal is still in the experiment directory.
+
+    ns sliding_window.tcl
+
+After the simulation finishes, it should create:
+
+    sliding_window.nam
+    sliding_window.tr
+
+======================================================================
+STEP 7 - OPEN THE NETWORK ANIMATION
+======================================================================
+
+Run this command after the simulation has finished:
+
+    nam sliding_window.nam
+
+Press the Play button in NAM to view the packet animation.
+
+======================================================================
+STEP 8 - INSPECT THE TRACE FILE
+======================================================================
+
+Display the first few trace records:
+
+    head sliding_window.tr
+
+Count the trace records:
+
+    wc -l sliding_window.tr
+
+Search for TCP-related records:
+
+    grep -i tcp sliding_window.tr | head
+
+The exact trace format can vary with the NS2 version and trace settings.
+
+======================================================================
+STEP 9 - CHECK THE OUTPUT FILES
+======================================================================
+
+    ls -lh sliding_window.tcl sliding_window.nam sliding_window.tr
+
+The .nam file is used by NAM. The .tr file contains detailed
+simulation trace records.
+
+======================================================================
+TROUBLESHOOTING
+======================================================================
+
+PROBLEM A - "ns: command not found"
+
+    sudo apt update
+    sudo apt install ns2 -y
+    command -v ns
+
+PROBLEM B - "nam: command not found"
+
+    sudo apt update
+    sudo apt install nam -y
+    command -v nam
+
+PROBLEM C - "couldn't read file" OR "no such file"
+
+Check the current directory:
+
+    pwd
+    ls -l
+
+If necessary, return to the experiment directory:
+
+    cd exp6-sliding-window-protocol-ns2/
+
+Then check the TCL file:
+
+    ls -l sliding_window.tcl
+
+PROBLEM D - NAM does not open
+
+Check that the NAM trace file exists:
+
+    ls -lh sliding_window.nam
+
+Try opening it again:
+
+    nam sliding_window.nam
+
+NAM requires a graphical desktop. It may not open in a terminal-only
+SSH session without graphical display forwarding.
+
+PROBLEM E - TCL error
+
+Read the error message and note the line number. Make sure the script
+was downloaded completely and that its filename is exactly:
+
+    sliding_window.tcl
+
+Re-download the file if necessary.
+
+PROBLEM F - Installation reports broken packages
+
+    sudo apt --fix-broken install -y
+    sudo apt update
+    sudo apt install ns2 nam -y
+
+======================================================================
+UNDERSTANDING THE PROGRAM
+======================================================================
+
+The script creates two nodes and connects them using a duplex link
+with 1 Mb/s bandwidth, 10 ms delay and a DropTail queue.
+
+The TCP sender is configured with a window limit of 4 and a packet
+size of 500 bytes. A TCPSink receives the traffic.
+
+An FTP application generates traffic over the TCP connection. It
+starts at simulation time 0.5 seconds and stops at 4.5 seconds. The
+simulation ends at 5.0 seconds.
+
+======================================================================
+IMPORTANT NOTES
+======================================================================
+
+1. Run the TCL file with "ns sliding_window.tcl". Do not run it with
+   Python or Bash.
+2. After the simulation finishes, open the animation separately with
+   "nam sliding_window.nam".
+3. The supplied experiment describes this as Go-Back-N. This script
+   configures a TCP window and uses FTP over TCP; it is not a custom
+   implementation of textbook Go-Back-N.
+4. The output files are created in the terminal's current directory.
+5. If you are already logged in as root, you can omit "sudo" from
+   installation commands.

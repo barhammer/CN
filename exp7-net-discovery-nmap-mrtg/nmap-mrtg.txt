@@ -1,0 +1,51 @@
+# EXPERIMENT: NETWORK DISCOVERY USING NMAP AND MRTG
+
+# PART A: NMAP
+
+# 1. Update Ubuntu
+sudo apt update
+
+# 2. Install Nmap
+sudo apt install nmap -y
+
+# 3. Find IP address
+ip addr
+
+# 4. Find network gateway and network range
+ip route
+
+# 5. Discover devices on network
+nmap -sn 192.168.1.0/24
+
+# 6. Scan open ports
+nmap -p 1-1000 192.168.1.1
+
+# 7. Detect services and versions
+nmap -sV 192.168.1.1
+
+# 8. Detect operating system
+sudo nmap -O 192.168.1.1
+
+# 9. Save scan results
+nmap -oX scan_results.xml 192.168.1.0/24
+
+
+# PART B: MRTG
+
+# 10. Install MRTG and SNMP tools
+sudo apt install mrtg snmp snmpd -y
+
+# 11. Generate MRTG configuration
+sudo cfgmaker public@192.168.1.1 --output=/etc/mrtg.cfg
+
+# 12. Create MRTG web directory
+sudo mkdir -p /var/www/html/mrtg
+
+# 13. Generate HTML index
+sudo indexmaker /etc/mrtg.cfg > /var/www/html/mrtg/index.html
+
+# 14. Generate traffic graphs
+sudo env LANG=C mrtg /etc/mrtg.cfg
+
+# 15. Open MRTG in browser
+# http://localhost/mrtg/

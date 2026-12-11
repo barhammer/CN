@@ -1,0 +1,105 @@
+Here's the full experiment in order, from installation to the end. Each block says which window to type it in.
+PART 1: Installation and setup (🖥️ Window 1, server)
+
+sudo apt update
+sudo apt install vsftpd ftp -y
+sudo systemctl status vsftpd
+
+Press q to exit the status screen.
+
+sudo cp /etc/vsftpd.conf /etc/vsftpd.conf.bak
+sudo nano /etc/vsftpd.conf
+
+Inside the file, make sure these three lines look like this, with no # in front:
+
+anonymous_enable=NO
+local_enable=YES
+write_enable=YES
+
+Save with Ctrl+O, then Enter, then Ctrl+X.
+
+sudo systemctl restart vsftpd
+sudo systemctl enable vsftpd
+sudo systemctl status vsftpd
+sudo ufw allow 20/tcp
+sudo ufw allow 21/tcp
+cd ~
+echo "This file is on the server" > hello.txt
+ls
+hostname -I
+
+PART 2: Prepare the client (💻 Window 2, client)
+
+mkdir ~/client
+cd ~/client
+echo "This file is on the client" > upload.txt
+ls
+
+PART 3: FTP operations (💻 Window 2, client)
+
+ftp
+
+Then type these at the ftp> prompt:
+
+open localhost
+
+    At Name (localhost:sumitrajak3010):, just press Enter.
+    At Password:, type your Ubuntu password and press Enter.
+    Wait for 230 Login successful.
+
+pwd
+ls
+get hello.txt
+put upload.txt
+ls
+mkdir hello
+ls
+rmdir hello
+ls
+delete upload.txt
+ls
+binary
+ascii
+status
+disconnect
+bye
+
+👉 After put, mkdir and delete, you can switch to Window 1 and run ls ~ to watch the change happen on the server.
+
+Then, back in Window 2, check the downloaded file:
+
+ls ~/client
+cat ~/client/hello.txt
+
+PART 4: Security test with chattr
+
+🖥️ Window 1:
+
+sudo chattr +i ~/hello.txt
+lsattr ~/hello.txt
+
+💻 Window 2:
+
+ftp
+
+open localhost
+
+Press Enter at Name, then type your password.
+
+delete hello.txt
+bye
+
+The delete should fail with 550 Delete operation failed. That shows the file is protected.
+
+🖥️ Window 1 (remove the protection):
+
+sudo chattr -i ~/hello.txt
+lsattr ~/hello.txt
+
+📸 Screenshots for your record
+
+    vsftpd status showing active (running)
+    The three edited lines in vsftpd.conf
+    230 Login successful
+    The output of each operation (get, put, mkdir, rmdir, delete)
+    The 550 error from the chattr test

@@ -1,0 +1,101 @@
+# EXPERIMENT 2 – BASIC NETWORKING COMMANDS IN LINUX
+# Ubuntu command reference
+#
+# Run commands in a terminal. Use sudo where shown.
+
+
+# 1. Install networking tools
+sudo apt update
+sudo apt install iputils-ping traceroute dnsutils net-tools iproute2 -y
+
+
+# 2. Test network connectivity (PING)
+ping -c 4 google.com
+ping -c 4 8.8.8.8
+
+
+# 3. Trace the route to a host (TRACEROUTE)
+traceroute google.com
+
+
+# 4. Query DNS (NSLOOKUP)
+nslookup google.com
+nslookup example.com
+
+
+# 5. View network connections and listening ports (NETSTAT)
+netstat
+netstat -tuln
+
+# Modern alternative:
+ss -tuln
+
+
+# 6. View the ARP table (ARP)
+arp -a
+
+# Modern alternative:
+ip neigh show
+
+
+# 7. View RARP entries (legacy protocol)
+rarp -a
+
+# RARP is obsolete and normally has no active service on modern networks.
+
+
+# 8. Display IP addresses and network interfaces (IP)
+ip addr show
+ip -brief address
+ip link show
+
+
+# 9. Display/configure interfaces (IFCONFIG)
+ifconfig
+
+# Bring an interface up (replace <interface> with its actual name):
+ifconfig <interface> up
+
+# Modern alternative:
+ip link set <interface> up
+
+
+# 10. Perform DNS lookups (DIG)
+dig google.com
+dig example.com
+
+
+# 11. View the routing table (ROUTE)
+route -n
+
+# Add a default gateway (replace <gateway-IP> with the correct address):
+route add default gw <gateway-IP>
+
+# Modern alternative:
+ip route
+ip route add default via <gateway-IP>
+
+
+# 12. Useful additional commands
+# Display the system's IP addresses:
+hostname -I
+
+# Resolve a hostname using the system's configured name services:
+getent hosts google.com
+
+
+# NOTES
+# - The installation command installs the packages providing these tools:
+#   iputils-ping: ping
+#   traceroute: traceroute
+#   dnsutils: nslookup and dig
+#   net-tools: netstat, arp, rarp, ifconfig, route
+#   iproute2: ip and ss
+# - `ip`, `ss`, `ping`, and `getent` are suitable for modern Ubuntu systems.
+# - `ifconfig`, `netstat`, `arp`, and `route` are legacy tools; modern
+#   alternatives are shown beside them for practical use.
+# - RARP is obsolete. The command is included because it appears in the
+#   teacher's experiment, but a RARP service is not normally available.
+# - Use `ip link show` to find the actual interface name. Do not assume eth0.
+# - Network configuration commands can interrupt connectivity.
+# - If `ping` fails, the destination or network may be blocking ICMP.
